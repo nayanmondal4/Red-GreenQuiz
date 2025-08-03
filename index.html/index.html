@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Red Flag or Green Flag Quiz</title>
+  <link rel="shortcut icon" href="title.jpg" type="image/x-icon">
+  <style>
+    :root {
+      --bg: #1e1f26;
+      --text: #f0f0f0;
+      --card-bg: #2c2f3a;
+      --button-green: #28a745;
+      --button-red: #dc3545;
+      --button-blue: #007bff;
+      --progress-bg: #3a3d4a;
+      --box-shadow: rgba(10, 198, 255, 0.4);
+    }
+
+    body.light-mode {
+      --bg: #fdfdfd;
+      --text: #212529;
+      --card-bg: #ffffff;
+      --button-green: #198754;
+      --button-red: #c82333;
+      --button-blue: #0056b3;
+      --progress-bg: #dee2e6;
+      --box-shadow: rgba(0, 123, 255, 0.3);
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      text-align: center;
+      padding: 30px;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    h1 {
+      color: var(--button-green);
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--button-blue);
+      border: none;
+      color: #fff;
+      padding: 8px 15px;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .quiz-container {
+      background-color: var(--card-bg);
+      padding: 30px;
+      border-radius: 15px;
+      display: inline-block;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 0 20px var(--box-shadow);
+      transition: background 0.3s;
+    }
+
+    .question {
+      margin: 30px 0;
+      font-size: 1.3rem;
+      min-height: 90px;
+    }
+
+    button {
+      margin: 10px;
+      padding: 12px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s;
+    }
+
+    .yes { background-color: var(--button-green); color: #fff; }
+    .no { background-color: var(--button-red); color: #fff; }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    #result {
+      margin-top: 40px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 1s ease, transform 0.8s ease;
+    }
+
+    #result.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .progress-bar {
+      background-color: var(--progress-bg);
+      border-radius: 10px;
+      margin-top: 20px;
+      height: 20px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .progress {
+      background-color: var(--button-green);
+      height: 100%;
+      width: 0%;
+      transition: width 0.4s ease-in-out;
+    }
+
+    #restart {
+      margin-top: 20px;
+      display: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      background-color: var(--button-blue);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    /* Floating label animation */
+    .input-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin: 20px 0;
+      align-items: center;
+    }
+
+    .floating-label {
+      position: relative;
+      width: 80%;
+    }
+
+    .floating-label input {
+      width: 100%;
+      padding: 14px 12px 14px 12px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      background: transparent;
+      color: var(--text);
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+
+    .floating-label input:focus {
+      outline: none;
+      border-color: var(--button-blue);
+      box-shadow: 0 0 6px var(--button-blue);
+    }
+
+    .floating-label label {
+      position: absolute;
+      top: 50%;
+      left: 12px;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: #aaa;
+      pointer-events: none;
+      transition: 0.3s ease;
+      background-color: var(--card-bg);
+      padding: 0 5px;
+    }
+
+    .floating-label input:focus + label,
+    .floating-label input:not(:placeholder-shown) + label {
+      top: -8px;
+      left: 10px;
+      font-size: 12px;
+      color: var(--button-blue);
+    }
+
+    #quiz {
+      transition: opacity 0.5s ease;
+    }
+
+    .score-bar {
+      margin-top: 20px;
+      height: 10px;
+      width: 100%;
+      background: #444;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: linear-gradient(to right, #dc3545, #ffc107, #28a745);
+      width: 0%;
+      transition: width 1s ease-in-out;
+    }
+
+    .result-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      background-color: var(--card-bg);
+      border-radius: 15px;
+      margin: 40px auto 20px auto;
+      max-width: 600px;
+      box-shadow: 0 0 20px var(--box-shadow);
+    }
+  </style>
+</head>
+<body>
+
+  <button class="theme-toggle" onclick="toggleTheme()">Switch Theme</button>
+  <h1>🔴 Red Flag or 🟢 Green Flag?</h1>
+  <h2>Answer Honestly, I haven't added backend🙄!!</h2>
+
+  <div class="quiz-container" id="start-screen">
+    <h3>First, tell us who you are 😏</h3>
+    <div class="input-container">
+      <div class="floating-label">
+        <input type="text" id="username" placeholder=" " required />
+        <label for="username">Your Name</label>
+      </div>
+      <div class="floating-label">
+        <input type="number" id="age" placeholder=" " required />
+        <label for="age">Your Age</label>
+      </div>
+    </div>
+    <button onclick="startQuiz()">Start Quiz</button>
+  </div>
+
+  <div class="quiz-container" id="quiz" style="display: none;">
+    <div class="question" id="question"></div>
+    <button class="yes" onclick="answer(true)">I Do</button>
+    <button class="no" onclick="answer(false)">I Don't</button>
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+  </div>
+
+  <div id="result"></div>
+  <div class="score-bar"><div class="score-fill" id="scoreFill"></div></div>
+  <button id="restart" onclick="restartQuiz()">Restart Quiz</button>
+
+<script>
+  const questions = [
+    "Do you leave someone on seen while watching memes?",
+    "Do you say 'I'm fine' but then post sad quotes on Instagram?",
+    "Do you respect Netflix/Insta password boundaries?",
+    "Do you cancel plans and then go out with someone else🙄?",
+    "Do you hype your friends up like you're their PR manager?",
+    "Do you talk about your ex more than your current crush(😞)?",
+    "Do you start arguments and then say 'forget it'?",
+    "Do you ghost people and then post 'where the real ones at?'",
+    "Do you apologize sincerely on you fault?",
+    "Do you rage when your meme/post isn’t liked in 1 seconds?",
+    "Do you leave voice notes longer than All seasons of Pokemon?",
+    "Do you flirt and call it 'just a healthy flirt'?",
+    "Do you listen while someone🙄 is talking wait to talk?",
+    "Do you make every group chat about your problems?",
+    "Do you check on your male/female friends regularly😊?"
+  ];
+
+  const greenFlags = [
+    false, false, true, false, true,
+    false, false, false, true, false,
+    false, false, true, false, true
+  ];
+
+  const resultData = [
+    {
+      range: [0, 20],
+      type: "red",
+      emoji: "💀",
+      comment: "AHH... I see probably you mom's name is Rebel Kid!!",
+      tip: "No Tip for u , just keep doing 😊."
+    },
+    {
+      range: [21, 40],
+      type: "red",
+      emoji: "😬",
+      comment: "At least you're honest?? Maybe?🙄",
+      tip: "Ahh I see what your upbringing looks like."
+    },
+    {
+      range: [41, 60],
+      type: "red",
+      emoji: "🤨",
+      comment: "You're 50/50, like a weather forecast.",
+      tip: "Make your parents proud. Not just roam behind slurs."
+    },
+    {
+      range: [61, 80],
+      type: "red",
+      emoji: "🫣",
+      comment: "Ohh I see you are just on point.",
+      tip: "You’re almost there . Just need a lil bit of improvement."
+    },
+    {
+      range: [81, 100],
+      type: "green",
+      emoji: "🟢",
+      comment: "Certified 🌿 Green Flag Energy!",
+      tip: "Your partner must be a lucky person." 
+    }
+  ];
+
+  let answers = [], current = 0, userName = "", userAge = "";
+
+  function toggleTheme() {
+    document.body.classList.toggle('light-mode');
+  }
+
+  function startQuiz() {
+    const nameInput = document.getElementById("username").value.trim();
+    const ageInput = document.getElementById("age").value.trim();
+
+    if (!nameInput || !ageInput) {
+      alert("Please enter both name and age! nigga");
+      return;
+    }
+
+    userName = nameInput;
+    userAge = ageInput;
+    document.getElementById("start-screen").style.display = "none";
+    document.getElementById("quiz").style.opacity = 0;
+    setTimeout(() => {
+      document.getElementById("quiz").style.display = "inline-block";
+      document.getElementById("quiz").style.opacity = 1;
+    }, 200);
+    showQuestion();
+  }
+
+  function showQuestion() {
+    if (current < questions.length) {
+      document.getElementById("question").textContent = `${current + 1}. ${questions[current]}`;
+      updateProgress();
+    } else {
+      showResult();
+    }
+  }
+
+  function answer(isYes) {
+    const isGreen = (isYes === greenFlags[current]);
+    answers.push(isGreen);
+    current++;
+    showQuestion();
+  }
+
+  function updateProgress() {
+    const percent = (current / questions.length) * 100;
+    document.getElementById("progress").style.width = `${percent}%`;
+  }
+
+  function showResult() {
+    document.getElementById("quiz").style.display = "none";
+    const score = answers.filter(flag => flag).length;
+    const percentage = Math.round((score / questions.length) * 100);
+
+    let resultType = resultData.find(r => percentage >= r.range[0] && percentage <= r.range[1]);
+
+    const resultText = `
+      <div class="result-box">
+        <h2>${resultType.emoji} ${userName}, you are a ${resultType.type.toUpperCase()} FLAG! (${percentage}%)</h2>
+        <p>${resultType.comment}</p>
+        <div style="margin-top: 20px; text-align: left;">
+          <strong>Tip for you:</strong>
+          <ul style="text-align: left; line-height: 1.6;">
+            <li>${resultType.tip}</li>
+          </ul>
+        </div>
+        <p style="margin-top: 10px;">(Age ${userAge}) it's Never Too Late ! ComeBack once MORE after Upgrading!😘</p>
+      </div>
+    `;
+
+    const resultDiv = document.getElementById("result");
+    resultDiv.innerHTML = resultText;
+    resultDiv.classList.add("visible");
+
+    document.getElementById("restart").style.display = "inline-block";
+    document.getElementById("scoreFill").style.width = `${percentage}%`;
+  }
+
+  function restartQuiz() {
+    answers = [];
+    current = 0;
+    document.getElementById("result").classList.remove("visible");
+    document.getElementById("result").innerHTML = '';
+    document.getElementById("restart").style.display = "none";
+    document.getElementById("scoreFill").style.width = "0%";
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("start-screen").style.display = "inline-block";
+  }
+</script>
+</body>
+</html>
